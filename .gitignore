@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+coverage/
+apps/api/dev.db
+apps/api/dev.db-journal
+apps/api/prisma/dev.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Turbo
+.turbo/
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Hosting
+.vercel/
+
+# Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

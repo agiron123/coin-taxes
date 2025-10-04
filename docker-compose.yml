@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: coin_taxes
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d coin_taxes']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    image: node:22-alpine
+    init: true
+    working_dir: /app
+    environment:
+      PNPM_HOME: /pnpm
+      PATH: /pnpm:$PATH
+      PORT: 3001
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/coin_taxes?schema=public
+    command: sh -c "apk add --no-cache openssl && corepack enable pnpm && pnpm config set store-dir /pnpm && pnpm install && pnpm --filter api dev:docker"
+    ports:
+      - '3001:3001'
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - pnpm-store:/pnpm
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    image: node:22-alpine
+    init: true
+    working_dir: /app
+    environment:
+      PNPM_HOME: /pnpm
+      PATH: /pnpm:$PATH
+      NEXT_TELEMETRY_DISABLED: '1'
+      API_BASE_URL: http://api:3001
+    command: sh -c "corepack enable pnpm && pnpm config set store-dir /pnpm && pnpm install && pnpm --filter web dev --hostname 0.0.0.0"
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - pnpm-store:/pnpm
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
+  node_modules:
+  pnpm-store:
